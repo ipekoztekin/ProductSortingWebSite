@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Ürün Listesi</title>
+    <style>
+        .product { border:1px solid #ccc; padding:10px; margin:10px; }
+        .satista { background-color: green; color:white; }
+        .degil { background-color: red; color:white; }
+    </style>
+</head>
+<body>
+    <h1>Ürün Listesi</h1>
+    <div id="total"></div> <!-- toplam ürün sayısı için -->
+    <div id="products"></div>
+
+    <script>
+        async function fetchProducts() {
+            const res = await fetch('http://127.0.0.1:8000/products');
+            const products = await res.json();
+
+            // Toplam ürün sayısını yazdır
+            document.getElementById('total').innerHTML = `<h3>Toplam Ürün: ${products.length}</h3>`;
+
+            const container = document.getElementById('products');
+            container.innerHTML = '';
+
+            products.forEach((p, index) => {
+                const div = document.createElement('div');
+                div.className = 'product';
+                div.innerHTML = `
+                    <div><strong>${index + 1}</strong></div> <!-- sıra numarası -->
+                    <img src="${p.image}" width="100">
+                    <br>
+                    <strong>${p.name}</strong>
+                    <br>
+                    Fiyat: ${p.price}<br>
+                    Stok: ${p.stock}<br>
+                    <button class="satista" onclick="updateStatus(${p.id}, 1)"> Satılacak</button>
+                    <button class="degil" onclick="updateStatus(${p.id}, 0)">Satılmayacak</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        async function updateStatus(id, status) {
+            await fetch(`http://127.0.0.1:8000/update_status/${id}/${status}`, { // burayı tırnak içine aldım
+                method: 'POST'
+            });
+            fetchProducts();
+        }
+
+        fetchProducts();
+    </script>
+</body>
+</html>
+
